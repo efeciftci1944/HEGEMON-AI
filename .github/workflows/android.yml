@@ -1,5 +1,5 @@
 
-name: Build HEGEMON AI 0.4.6
+name: Build HEGEMON AI 0.4.7
 
 on:
   workflow_dispatch:
@@ -21,48 +21,32 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Extract v0.4.6 source ZIP
-        shell: bash
+      - name: Extract v0.4.7 source
         run: |
           set -e
-          if [ ! -f "HegemonEmpireManager-v0.4.7.zip" ]; then
-            echo "Source ZIP not found!"
-            exit 1
-          fi
-
+          test -f HegemonEmpireManager-v0.4.7.zip
           mkdir -p build-source
           unzip -q HegemonEmpireManager-v0.4.7.zip -d build-source
-
           PROJECT_DIR="$(find build-source -name settings.gradle.kts -printf '%h\n' | head -n 1)"
-
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Gradle project not found!"
-            exit 1
-          fi
-
+          test -n "$PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Project found: $PROJECT_DIR"
 
-      - name: Build HEGEMON AI APK
+      - name: Build APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
 
-      - name: Prepare APK artifact
-        shell: bash
+      - name: Prepare APK
         run: |
-          set -e
-          APK_PATH="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK_PATH"
           mkdir -p dist
-          cp "$APK_PATH" dist/HEGEMON-AI-0.4.6.apk
+          cp "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk" dist/HEGEMON-AI-0.4.7.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: HEGEMON-AI-0.4.6
-          path: dist/HEGEMON-AI-0.4.6.apk
+          name: HEGEMON-AI-0.4.7
+          path: dist/HEGEMON-AI-0.4.7.apk
           if-no-files-found: error
