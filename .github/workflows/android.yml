@@ -38,7 +38,7 @@ jobs:
 
       - name: Extract project
         run: |
-          ZIP=$(find . -maxdepth 1 -iname '*v0.4.0*.zip' -print -quit)
+          ZIP=$(find . -maxdepth 1 -iname '*v0.4.1*.zip' -print -quit)
           test -n "$ZIP"
           mkdir extracted
           unzip -q "$ZIP" -d extracted
@@ -53,6 +53,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Hegemon-AI-v0.4.0-APK
+          name: Hegemon-AI-v0.4.1-APK
           path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
