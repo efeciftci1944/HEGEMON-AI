@@ -1,5 +1,5 @@
 
-name: Build HEGEMON AI 0.4.7
+name: Build HEGEMON AI 0.4.8
 
 on:
   workflow_dispatch:
@@ -21,32 +21,59 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Extract v0.4.7 source
+      - name: Extract HEGEMON AI 0.4.8
+        shell: bash
         run: |
           set -e
-          test -f HegemonEmpireManager-v0.4.7.zip
-          mkdir -p build-source
-          unzip -q HegemonEmpireManager-v0.4.7.zip -d build-source
-          PROJECT_DIR="$(find build-source -name settings.gradle.kts -printf '%h\n' | head -n 1)"
-          test -n "$PROJECT_DIR"
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Build APK
+          ZIP_NAME="HegemonEmpireManager-v0.4.8.zip"
+
+          if [ ! -f "$ZIP_NAME" ]; then
+            echo "ERROR: $ZIP_NAME bulunamadi!"
+            echo "Depodaki ZIP dosyalari:"
+            ls -la *.zip
+            exit 1
+          fi
+
+          mkdir -p build-source
+          unzip -q "$ZIP_NAME" -d build-source
+
+          PROJECT_DIR="$(find build-source -name settings.gradle.kts -printf '%h\n' | head -n 1)"
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "ERROR: Gradle proje klasoru bulunamadi!"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Bulunan proje: $PROJECT_DIR"
+
+      - name: Build HEGEMON AI APK
         run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
 
       - name: Prepare APK
+        shell: bash
         run: |
-          mkdir -p dist
-          cp "$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk" dist/HEGEMON-AI-0.4.7.apk
+          set -e
 
-      - name: Upload APK
+          APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: APK olusturulamadi!"
+            exit 1
+          fi
+
+          mkdir -p dist
+          cp "$APK" dist/HEGEMON-AI-0.4.8.apk
+
+      - name: Upload HEGEMON AI 0.4.8
         uses: actions/upload-artifact@v4
         with:
-          name: HEGEMON-AI-0.4.7
-          path: dist/HEGEMON-AI-0.4.7.apk
+          name: HEGEMON-AI-0.4.8
+          path: dist/HEGEMON-AI-0.4.8.apk
           if-no-files-found: error
