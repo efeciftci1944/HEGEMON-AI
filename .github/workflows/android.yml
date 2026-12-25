@@ -30,13 +30,13 @@ jobs:
         shell: bash
         run: |
           set -e
-          if [ ! -f "HegemonEmpireManager-v0.4.6.zip" ]; then
+          if [ ! -f "HegemonEmpireManager-v0.4.7.zip" ]; then
             echo "Source ZIP not found!"
             exit 1
           fi
 
           mkdir -p build-source
-          unzip -q HegemonEmpireManager-v0.4.6.zip -d build-source
+          unzip -q HegemonEmpireManager-v0.4.7.zip -d build-source
 
           PROJECT_DIR="$(find build-source -name settings.gradle.kts -printf '%h\n' | head -n 1)"
 
